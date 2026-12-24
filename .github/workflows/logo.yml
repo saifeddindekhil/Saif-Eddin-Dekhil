@@ -1,0 +1,23 @@
+name: Import original logo
+on:
+  push:
+    paths:
+      - '.github/workflows/logo.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  logo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install gdown pillow
+      - run: |
+          mkdir -p media
+          gdown 191PmwNV30Ib3hxleGDP6TXea_KIg7xQ4 -O media/logo.png
+          python -c "from PIL import Image; im=Image.open('media/logo.png'); im.verify()"
+          echo '87b4722564e0f7f5332c5f1f208155f1ea438e5ae681b230bb03d6001fb01431  media/logo.png' | sha256sum -c
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/logo.png
+          git diff --cached --quiet || (git commit -m "Publish exact original logo" && git pull --rebase && git push)
