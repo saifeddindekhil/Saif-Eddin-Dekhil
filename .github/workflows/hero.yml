@@ -1,0 +1,23 @@
+name: Generate cinematic hero
+on:
+  push:
+    paths:
+      - '.github/workflows/hero.yml'
+      - 'scripts/generate_hero.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  hero:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install gdown
+      - run: python scripts/generate_hero.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/hero.mp4
+          git diff --cached --quiet || (git commit -m "Publish cinematic hero video" && git pull --rebase && git push)
